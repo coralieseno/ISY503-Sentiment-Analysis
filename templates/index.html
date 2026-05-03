@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sentiment Analyser – ISY503</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #1a202c;
+    }
+
+    .header p {
+      color: #718096;
+      margin-top: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #ebf4ff;
+      color: #2b6cb0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      width: 100%;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1rem;
+      font-size: 1rem;
+      color: #2d3748;
+      resize: vertical;
+      min-height: 130px;
+      transition: border-color 0.2s;
+      font-family: inherit;
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #4299e1;
+      box-shadow: 0 0 0 3px rgba(66,153,225,0.15);
+    }
+
+    textarea::placeholder { color: #a0aec0; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.9rem;
+      background: #3182ce;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:hover  { background: #2b6cb0; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { background: #a0aec0; cursor: not-allowed; }
+
+    .result {
+      margin-top: 1.5rem;
+      border-radius: 12px;
+      padding: 1.2rem 1.5rem;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result.positive {
+      background: #f0fff4;
+      border: 2px solid #68d391;
+    }
+
+    .result.negative {
+      background: #fff5f5;
+      border: 2px solid #fc8181;
+    }
+
+    .result-label {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .result.positive .result-label { color: #276749; }
+    .result.negative .result-label { color: #9b2c2c; }
+
+    .result-icon {
+      font-size: 2rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .confidence-bar-wrap {
+      margin-top: 0.8rem;
+      background: #e2e8f0;
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .confidence-bar {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.6s ease;
+    }
+
+    .result.positive .confidence-bar { background: #48bb78; }
+    .result.negative .confidence-bar { background: #fc8181; }
+
+    .confidence-text {
+      font-size: 0.85rem;
+      color: #718096;
+      margin-top: 0.4rem;
+    }
+
+    .examples {
+      margin-top: 1.5rem;
+    }
+
+    .examples p {
+      font-size: 0.85rem;
+      color: #718096;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      background: #edf2f7;
+      color: #4a5568;
+      border: none;
+      border-radius: 99px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s;
+      font-family: inherit;
+    }
+
+    .chip:hover { background: #e2e8f0; }
+
+    .loader {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 3px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.78rem;
+      color: #a0aec0;
+    }
+
+    @keyframes spin    { to { transform: rotate(360deg); } }
+    @keyframes fadeIn  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <span class="badge">ISY503 – Intelligent Systems</span>
+    <h1>Sentiment Analyser</h1>
+    <p>Enter a product review below. The AI model will classify it as positive or negative.</p>
+  </div>
+
+  <label for="reviewInput">Product Review</label>
+  <textarea id="reviewInput"
+    placeholder="e.g. This product is absolutely amazing! Works perfectly and arrived on time."></textarea>
+
+  <button class="btn" id="analyseBtn" onclick="analyse()">
+    Analyse Sentiment
+  </button>
+
+  <div class="result" id="result">
+    <div class="result-icon" id="resultIcon"></div>
+    <div class="result-label" id="resultLabel"></div>
+    <div class="confidence-bar-wrap">
+      <div class="confidence-bar" id="confidenceBar" style="width:0%"></div>
+    </div>
+    <div class="confidence-text" id="confidenceText"></div>
+  </div>
+
+  <div class="examples">
+    <p>Try an example:</p>
+    <div class="example-chips">
+      <button class="chip" onclick="fillExample(this)">This product is amazing and works perfectly</button>
+      <button class="chip" onclick="fillExample(this)">Terrible quality, broke after one day</button>
+      <button class="chip" onclick="fillExample(this)">Great value for money, very happy</button>
+      <button class="chip" onclick="fillExample(this)">Complete waste of money, very disappointed</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    Tayab Din Memon · ISY503 Assessment 3 · Torrens University Australia
+  </div>
+</div>
+
+<script>
+  function fillExample(btn) {
+    document.getElementById('reviewInput').value = btn.textContent;
+  }
+
+  async function analyse() {
+    const text = document.getElementById('reviewInput').value.trim();
+    if (!text) {
+      alert('Please enter a review first.');
+      return;
+    }
+
+    const btn = document.getElementById('analyseBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span>Analysing...';
+
+    const resultDiv   = document.getElementById('result');
+    resultDiv.style.display = 'none';
+
+    try {
+      const resp = await fetch('/predict', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ text })
+      });
+
+      const data = await resp.json();
+
+      if (data.error) {
+        alert('Error: ' + data.error);
+        return;
+      }
+
+      const isPositive = data.is_positive;
+      resultDiv.className = 'result ' + (isPositive ? 'positive' : 'negative');
+      document.getElementById('resultIcon').textContent  = isPositive ? '😊' : '😞';
+      document.getElementById('resultLabel').textContent = data.label;
+      document.getElementById('confidenceText').textContent =
+        `Model confidence: ${data.confidence}%`;
+
+      resultDiv.style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('confidenceBar').style.width = data.confidence + '%';
+      }, 50);
+
+    } catch (err) {
+      alert('Network error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Analyse Sentiment';
+    }
+  }
+
+  // Allow Enter key (Ctrl+Enter) to submit
+  document.getElementById('reviewInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.ctrlKey) analyse();
+  });
+</script>
+</body>
+</html>
